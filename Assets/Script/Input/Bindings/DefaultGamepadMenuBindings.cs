@@ -65,7 +65,7 @@ namespace YARG.Input
 
         private void OnPressed(int index, MenuAction menuAction, InputDevice device)
         {
-            if (PlayerContainer.IsDeviceTaken(device))
+            if (PlayerContainer.IsControllerTaken(device))
             {
                 return;
             }
