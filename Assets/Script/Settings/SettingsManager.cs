@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -85,7 +85,6 @@ namespace YARG.Settings
 
                 new HeaderMetadata("Other"),
                 nameof(Settings.ReconnectProfiles),
-                nameof(Settings.AutoCreateProfiles),
                 nameof(Settings.ShowCursorTimer),
                 nameof(Settings.PauseOnDeviceDisconnect),
                 nameof(Settings.PauseOnFocusLoss),
@@ -120,6 +119,7 @@ namespace YARG.Settings
                 nameof(Settings.SecondarySourceSort),
                 nameof(Settings.SecondaryIntensitySort),
                 nameof(Settings.SongLengthLabels),
+                nameof(Settings.DateAddedSort),
                 new HeaderMetadata("PlayAShow"),
                 nameof(Settings.EnablePlayAShow),
                 nameof(Settings.PlayAShowTimeout),
@@ -148,7 +148,6 @@ namespace YARG.Settings
                 nameof(Settings.MetronomeVolume),
 
                 new HeaderMetadata("Customization"),
-                nameof(Settings.AutomaticPlaybackBuffer),
                 nameof(Settings.PlaybackBufferLength),
 
                 new HeaderMetadata("Input"),
@@ -286,6 +285,7 @@ namespace YARG.Settings
                 nameof(Settings.RB3EBroadcastIP),
 
             },
+            new ToastHistoryTab("ToastHistory", icon: "History"),
             new MetadataTab("Debug", icon: "Debug")
             {
                 nameof(Settings.InputDeviceLogging),
