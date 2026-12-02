@@ -427,6 +427,11 @@ namespace YARG.Menu.Navigation
             UpdateHelpBar().Forget();
         }
 
+        public bool IsTopScheme(NavigationScheme scheme)
+        {
+            return _schemeStack.Count > 0 && ReferenceEquals(_schemeStack.Peek(), scheme);
+        }
+
         public void PopAllSchemes()
         {
             // Pop all one by one so we can call each callback (instead of clearing)
