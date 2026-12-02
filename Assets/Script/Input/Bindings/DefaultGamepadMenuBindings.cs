@@ -15,14 +15,14 @@ namespace YARG.Input
     /// </summary>
     public sealed class DefaultGamepadMenuBindings : IDisposable
     {
-        // Mirrors BindingCollection.SetDefaultMenuBindings_Gamepad
+        // Mirrors ReusableBindingSetDefaults._gamepadMenuDefaults
         private static readonly (MenuAction action, string path)[] DefaultBindings =
         {
             (MenuAction.Green,  "<Gamepad>/buttonSouth"),
             (MenuAction.Red,    "<Gamepad>/buttonEast"),
             (MenuAction.Yellow, "<Gamepad>/buttonNorth"),
             (MenuAction.Blue,   "<Gamepad>/buttonWest"),
-            (MenuAction.Orange, "<Gamepad>/leftShoulder"),
+            (MenuAction.Orange, "<Gamepad>/rightShoulder"),
             (MenuAction.Start,  "<Gamepad>/start"),
             (MenuAction.Select, "<Gamepad>/select"),
             (MenuAction.Up,     "<Gamepad>/dpad/up"),
@@ -34,7 +34,7 @@ namespace YARG.Input
             (MenuAction.Left,   "<Gamepad>/leftStick/left"),
             (MenuAction.Right,  "<Gamepad>/leftStick/right"),
             (MenuAction.Search,       "<Gamepad>/rightStickPress"),
-            (MenuAction.SelectArtist, "<Gamepad>/rightShoulder"),
+            (MenuAction.SelectArtist, "<Gamepad>/leftShoulder"),
         };
 
         private readonly InputAction[] _inputActions = new InputAction[DefaultBindings.Length];
