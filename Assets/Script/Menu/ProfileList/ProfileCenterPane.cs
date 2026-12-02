@@ -21,7 +21,7 @@ using YARG.Settings.Customization;
 
 namespace YARG.Menu.ProfileList
 {
-    public class ProfileCenterPane : MonoBehaviour
+    public partial class ProfileCenterPane : MonoBehaviour
     {
         private static readonly GameMode[] _gameModes =
         {
@@ -163,7 +163,7 @@ namespace YARG.Menu.ProfileList
                 _gameModeDropdown.options.Add(new(gameMode.ToLocalizedName()));
             }
 
-
+            InitializeNavigation();
         }
 
         private void OnEnable()
@@ -384,6 +384,7 @@ namespace YARG.Menu.ProfileList
 
         public void HideContents()
         {
+            ExitNavigation();
             _contents.SetActive(false);
         }
 
@@ -469,26 +470,32 @@ namespace YARG.Menu.ProfileList
                 .ToHashSet();
 
             _controllersList.transform.DestroyChildren();
+            _controllerEntries.Clear();
             foreach (var controller in player.DeviceInfo.Controllers)
             {
                 var entry = Instantiate(_controllerEntryViewPrefab, _controllersList.transform);
                 entry.Init(Profile, _profileView, this, controller, drawerOpen: openControllers.Contains(controller));
+                _controllerEntries.Add(entry);
             }
 
             _noControllersText.gameObject.SetActive(player.DeviceInfo.Controllers.Count is 0);
+            RebuildNavigation();
         }
 
         public void RefreshMicrophones()
         {
             var player = PlayerContainer.GetPlayerFromProfile(Profile);
             _microphonesList.transform.DestroyChildren();
+            _microphoneEntries.Clear();
             foreach (var microphone in player.DeviceInfo.Microphones)
             {
                 var entry = Instantiate(_microphoneEntryViewPrefab, _microphonesList.transform);
                 entry.Initialize(Profile, _profileView, this, microphone);
+                _microphoneEntries.Add(entry);
             }
 
             _noMicrophonesText.gameObject.SetActive(player.DeviceInfo.Microphones.Count is 0);
+            RebuildNavigation();
         }
 
         public void ChangeGameMode()
