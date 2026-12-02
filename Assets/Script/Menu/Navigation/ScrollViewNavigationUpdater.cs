@@ -18,6 +18,7 @@ namespace YARG.Menu.Navigation
         {
             _navigationGroup = GetComponent<NavigationGroup>();
             _scrollRect = GetComponent<ScrollRect>();
+            _contentTransform ??= _scrollRect.content;
             _viewportTransform = _scrollRect.viewport != null
                 ? _scrollRect.viewport
                 : GetComponent<RectTransform>();
@@ -62,6 +63,19 @@ namespace YARG.Menu.Navigation
             var viewportBounds = new Bounds(viewport.rect.center, viewport.rect.size);
             var selectedBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
                 viewport, target);
+
+            // If this is the first selectable row after a heading, keep that heading in view
+            // as well. This lets headings remain display-only without losing their context
+            // while navigating through a long list.
+            int siblingIndex = target.GetSiblingIndex();
+            if (siblingIndex > 0 &&
+                target.parent.GetChild(siblingIndex - 1) is RectTransform previousSibling &&
+                previousSibling.GetComponent<NavigatableBehaviour>() == null)
+            {
+                var previousBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                    viewport, previousSibling);
+                selectedBounds.Encapsulate(previousBounds);
+            }
 
             var newPos = content.anchoredPosition.y;
             if (selectedBounds.max.y > viewportBounds.max.y)
