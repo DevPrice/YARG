@@ -25,8 +25,6 @@ namespace YARG.Menu.ProfileList
 {
     public partial class ProfilesMenu : MonoBehaviour
     {
-        public const string NUMBER_FORMAT = "0.0###";
-
         private const string PROFILES_TAB = "profiles";
         private const string BINDINGS_TAB = "bindings";
         public const string YARGBINDS_EXTENSION = "yargbinds";
@@ -101,7 +99,6 @@ namespace YARG.Menu.ProfileList
         {
             PlayerContainer.EnsureValidInstruments();
             PlayerContainer.SaveProfiles();
-            BindingsContainer.SaveBindings();
 
             // Update player icons if a profile has changed its GameMode.
             // Persistent singletons may already be destroyed when Unity exits play mode.
@@ -137,7 +134,8 @@ namespace YARG.Menu.ProfileList
             var typicalGameModes = BindingsContainer.GetTypicalGameModesForControllerFamily(CurrentBindingSetFilter);
 
             // Once we've created all the groups, we'll want to know what's leftover for a player to make
-            var remainingGameModes = new List<GameMode>((GameMode[])Enum.GetValues(typeof(GameMode)));
+            var remainingGameModes = ((GameMode[]) Enum.GetValues(typeof(GameMode)))
+                .Where(mode => mode != GameMode.PartyVocals).ToList();
 
 
             // Always list menu binding sets first, if any exist
@@ -159,7 +157,7 @@ namespace YARG.Menu.ProfileList
             // Go through remaining (atypical) modes to display whichever ones are actually populated with oddball binding sets
             foreach (var (mode, bindingSets) in relevantBindingSets)
             {
-                if (typicalGameModes.Contains(mode) || mode is GameMode.Menu)
+                if (typicalGameModes.Contains(mode) || mode is GameMode.Menu or GameMode.PartyVocals)
                 {
                     // Menu navigation and typical gameplay modes have already been covered
                     continue;
@@ -198,7 +196,10 @@ namespace YARG.Menu.ProfileList
             _leftPaneList.transform.DestroyChildren();
             _navigationGroup.ClearNavigatables();
 
-            var activeProfiles = PlayerContainer.Players.Select(e => e.Profile).ToArray();
+            var activeProfiles = PlayerContainer.Players
+                .Select(e => e.Profile)
+                .Where(profile => !PlayerContainer.IsGuestProfile(profile))
+                .ToArray();
             var otherProfiles = PlayerContainer.Profiles.Except(activeProfiles).OrderBy(e => e.Name).ToArray();
 
             AddProfileListGroup("ActiveProfiles", activeProfiles);
@@ -282,26 +283,6 @@ namespace YARG.Menu.ProfileList
             }
         }
 
-        public static string GetUniqueProfileName(string profileName)
-        {
-            var existingNames = PlayerContainer.Profiles.Select(p => p.Name);
-
-            if (!existingNames.Contains(profileName))
-            {
-                return profileName;
-            }
-
-            int count = 1;
-            string newName;
-            do
-            {
-                newName = $"{profileName} {count}";
-                count++;
-            } while (existingNames.Contains(newName));
-
-            return newName;
-        }
-
         public void AddProfile()
         {
             CreateProfile(false);
@@ -318,7 +299,7 @@ namespace YARG.Menu.ProfileList
         {
             var profile = new YargProfile
             {
-                Name = GetUniqueProfileName(isBot ? "Bot" : "New Profile"),
+                Name = PlayerContainer.GetUniqueProfileName(isBot ? "Bot" : "New Profile"),
                 NoteSpeed = 5,
                 HighwayLength = 1,
                 GameMode = GameMode.FiveFretGuitar,
@@ -587,7 +568,8 @@ namespace YARG.Menu.ProfileList
                 {
                     var bindingSet = new ReusableBindingSet(import);
                     BindingsContainer.AddBindingSet(bindingSet);
-                    CurrentBindingSetFilter = bindingSet.ControllerFamily;
+                    SetCurrentBindingSetFilter(bindingSet.ControllerFamily);
+                    _bindingSetsFilter.UpdateDropdown();
                     RefreshBindingSetList(bindingSet);
                 }
             });
