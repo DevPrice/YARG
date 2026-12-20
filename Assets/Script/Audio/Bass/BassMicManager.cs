@@ -203,7 +203,7 @@ namespace YARG.Audio.BASS
 
             foreach (var device in devices)
             {
-                present.Add(new DeviceKey(device.Id, device.Info.Name));
+                present.Add(new DeviceKey(device.Id, device.Info.GetName()));
             }
 
             lock (_lock)
@@ -253,7 +253,7 @@ namespace YARG.Audio.BASS
         {
             foreach (var device in devices)
             {
-                GetChannelCount(device.Id, device.Info.Name);
+                GetChannelCount(device.Id, device.Info.GetName());
             }
         }
 
@@ -269,7 +269,7 @@ namespace YARG.Audio.BASS
         {
             foreach (var device in FindUsableDevices())
             {
-                var candidate = new InputDeviceInfo(device.Id, device.Info.Name, requested.Channel,
+                var candidate = new InputDeviceInfo(device.Id, device.Info.GetName(), requested.Channel,
                     requested.ChannelCount, GetPersistentEndpointId(device.Info));
                 if (requested.Id.MatchesInput(candidate.Id) &&
                     (requested.Id.EndpointId != null || requested.DeviceId < 0 || requested.DeviceId == device.Id))
@@ -350,7 +350,7 @@ namespace YARG.Audio.BASS
             }
 #endif
 
-            if (info.Name.StartsWith("Loopback", StringComparison.OrdinalIgnoreCase))
+            if (info.GetName().StartsWith("Loopback", StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
@@ -395,14 +395,15 @@ namespace YARG.Audio.BASS
 
             foreach (var device in devices)
             {
-                if (!channelCounts.TryGetValue(new DeviceKey(device.Id, device.Info.Name), out int channels))
+                string name = device.Info.GetName();
+                if (!channelCounts.TryGetValue(new DeviceKey(device.Id, name), out int channels))
                 {
                     continue;
                 }
 
                 for (int channel = 0; channel < channels; channel++)
                 {
-                    available.Add(new InputDeviceInfo(device.Id, device.Info.Name, channel, channels,
+                    available.Add(new InputDeviceInfo(device.Id, name, channel, channels,
                         GetPersistentEndpointId(device.Info)));
                 }
             }

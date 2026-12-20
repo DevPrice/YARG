@@ -55,7 +55,7 @@ namespace YARG.Audio.BASS
             lock (_stateLock)
             {
                 if (_disposed || !Bass.RecordGetDeviceInfo(_deviceId, out var info) ||
-                    !info.IsEnabled || info.Name != expectedName)
+                    !info.IsEnabled || info.GetName() != expectedName)
                 {
                     return false;
                 }
