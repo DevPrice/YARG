@@ -155,7 +155,7 @@ namespace YARG.Menu.DifficultySelect
         /// Returns true if the song has a chart for the instrument, counting drum charts that convert between
         /// 4-lane and 5-lane.
         /// </summary>
-        private static bool SongHasInstrument(SongEntry entry, Instrument instrument)
+        internal static bool SongHasInstrument(SongEntry entry, Instrument instrument)
         {
             if (instrument == Instrument.PartyVocals)
             {
@@ -457,7 +457,7 @@ namespace YARG.Menu.DifficultySelect
             return (Difficulty) candidateDifficulty;
         }
 
-        private static bool HasPlayableDifficulty(SongEntry entry, in Instrument instrument, in Difficulty difficulty)
+        internal static bool HasPlayableDifficulty(SongEntry entry, in Instrument instrument, in Difficulty difficulty)
         {
             // For vocals, insert special difficulties
             if (IsVocalsInstrument(instrument))
