@@ -24,6 +24,20 @@ namespace YARG.Input.Bindings
                     new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_SELECT)
                 )
             },
+            {
+                ActionStrings.MENU_SEARCH,
+                new ReusableButtonBinding(
+                    ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SEARCH],
+                    new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_RIGHT_STICK_PRESS)
+                )
+            },
+            {
+                ActionStrings.MENU_SELECT_ARTIST,
+                new ReusableButtonBinding(
+                    ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SELECT_ARTIST],
+                    new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_LEFT_SHOULDER)
+                )
+            },
 
             {
                 ActionStrings.MENU_GREEN,
@@ -117,6 +131,20 @@ namespace YARG.Input.Bindings
                 new ReusableButtonBinding(
                     ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SELECT],
                     new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_SELECT)
+                )
+            },
+            {
+                ActionStrings.MENU_SEARCH,
+                new ReusableButtonBinding(
+                    ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SEARCH],
+                    new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_RIGHT_STICK_PRESS)
+                )
+            },
+            {
+                ActionStrings.MENU_SELECT_ARTIST,
+                new ReusableButtonBinding(
+                    ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SELECT_ARTIST],
+                    new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_LEFT_SHOULDER)
                 )
             },
 
@@ -214,6 +242,20 @@ namespace YARG.Input.Bindings
                     new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_SELECT)
                 )
             },
+            {
+                ActionStrings.MENU_SEARCH,
+                new ReusableButtonBinding(
+                    ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SEARCH],
+                    new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_RIGHT_STICK_PRESS)
+                )
+            },
+            {
+                ActionStrings.MENU_SELECT_ARTIST,
+                new ReusableButtonBinding(
+                    ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SELECT_ARTIST],
+                    new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_LEFT_SHOULDER)
+                )
+            },
         };
 
         private static readonly Dictionary<string, ReusableControlBinding> _switchGamepadVocalDefaults = new()
@@ -230,6 +272,20 @@ namespace YARG.Input.Bindings
                 new ReusableButtonBinding(
                     ReusableBindingSetTemplates.VOCALS[ActionStrings.VOCAL_STAR_POWER],
                     new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_SELECT)
+                )
+            },
+            {
+                ActionStrings.MENU_SEARCH,
+                new ReusableButtonBinding(
+                    ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SEARCH],
+                    new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_RIGHT_STICK_PRESS)
+                )
+            },
+            {
+                ActionStrings.MENU_SELECT_ARTIST,
+                new ReusableButtonBinding(
+                    ReusableBindingSetTemplates.MENU[ActionStrings.MENU_SELECT_ARTIST],
+                    new ReusableSingleButtonBindingConfig(ControllerFamily.Gamepad, ControlStrings.GAMEPAD_LEFT_SHOULDER)
                 )
             },
         };
