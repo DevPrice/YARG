@@ -79,6 +79,8 @@ namespace YARG.Gameplay
 
         private BundleBackgroundManager _bundleBackgroundManager;
 
+        private static bool _loggedYargroundFallback;
+
         // Null until the venue's BundleBackgroundManager exists: custom instruments register their bundles with it
         private CustomInstrumentResolver _customInstrumentResolver;
 
@@ -564,6 +566,19 @@ namespace YARG.Gameplay
 
         private async UniTask<bool> LoadYarground(BackgroundResult result)
         {
+            // Skipping LoadFromStream avoids a Unity load error per song; ResolveVenueAsync moves on to
+            // the addressable venues, which are built for this player
+            if (!PlatformFeatures.SupportsYargroundBundles)
+            {
+                if (!_loggedYargroundFallback)
+                {
+                    _loggedYargroundFallback = true;
+                    YargLogger.LogWarning("Venue bundles can't be loaded on this platform, so only built-in venues are used.");
+                }
+
+                return false;
+            }
+
             if (result.Stream == null)
             {
                 YargLogger.LogWarning("Venue background is missing its bundle stream");
