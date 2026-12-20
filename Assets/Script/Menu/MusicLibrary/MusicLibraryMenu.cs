@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using YARG.Audio;
 using YARG.Core;
 using YARG.Core.Audio;
@@ -16,6 +17,7 @@ using YARG.Localization;
 using YARG.Menu.Filters;
 using YARG.Menu.ListMenu;
 using YARG.Menu.Navigation;
+using YARG.Menu.Overshell;
 using YARG.Menu.Persistent;
 using YARG.Player;
 using YARG.Playlists;
@@ -59,7 +61,7 @@ namespace YARG.Menu.MusicLibrary
                 profile?.CurrentInstrument ?? Instrument.FiveFretGuitar,
                 profile?.CurrentDifficulty ?? Difficulty.Expert,
                 PlayerContainer.Players.Count(player => !player.Profile.IsBot),
-                SettingsManager.Settings.HighScoreHistory.Value);
+                SettingsManager.Settings.HighScoreHistory);
         }
 
         public bool Equals(ScoreContext other)
@@ -139,9 +141,9 @@ namespace YARG.Menu.MusicLibrary
         [SerializeField]
         protected Sidebar _sidebar;
         [SerializeField]
-        private GameObject _noPlayerWarning;
+        private MusicLibraryPopupMenu _popupMenu;
         [SerializeField]
-        private PopupMenu _popupMenu;
+        private LayoutElement _helpBarSpacer;
 
         protected override int ExtraListViewPadding => 15;
         protected override bool CanScroll => !_popupMenu.gameObject.activeSelf;
@@ -182,6 +184,7 @@ namespace YARG.Menu.MusicLibrary
         private static bool _needsReload                  = false;
         protected      bool _needsNavigationSchemeRefresh = false;
         private        bool _setlistHadSongs;
+        private NavigationScheme _navigationScheme;
 
         private const float SETLIST_REDRAW_INTERVAL = 0.25f;
         private const float ADDED_TOAST_INTERVAL    = 3f;
@@ -236,9 +239,18 @@ namespace YARG.Menu.MusicLibrary
             // Hack to ensure that crowd samples are stopped no matter what
             GlobalAudioHandler.StopAllSfxChannels();
 
-            // Set navigation scheme
-            SetNavigationScheme();
+            if (MenuState == MenuState.Show)
+            {
+                SetShowNavigationScheme();
+            }
+            else
+            {
+                SetNavigationScheme();
+            }
             _needsNavigationSchemeRefresh = false;
+
+            float helpBarHeight = ((RectTransform) HelpBar.Instance.transform).rect.height;
+            _helpBarSpacer.preferredHeight = helpBarHeight + OvershellStrip.JOIN_STRIP_HEIGHT;
 
             // Restore search
             if (SearchAllowed)
@@ -292,7 +304,7 @@ namespace YARG.Menu.MusicLibrary
 
                 if (savedSetlistWasCleared)
                 {
-                    SetNavigationScheme(true);
+                    SetNavigationScheme();
                     SelectedIndex = 0;
                 }
                 else if (MenuState == MenuState.Library && _mainLibraryIndex != -1)
@@ -329,7 +341,7 @@ namespace YARG.Menu.MusicLibrary
             _subHeader.text = LibraryMode switch
             {
                 MusicLibraryMode.QuickPlay => Localize.Key("Menu.Main.Options.Quickplay"),
-                MusicLibraryMode.Practice  => Localize.Key("Menu.Main.Options.Practice"),
+                MusicLibraryMode.Practice  => Localize.Key("Menu.GameModes.Options.Practice"),
                 _                          => throw new Exception("Unreachable.")
             };
 
@@ -337,9 +349,6 @@ namespace YARG.Menu.MusicLibrary
             GlobalVariables.State.IsPractice = LibraryMode == MusicLibraryMode.Practice;
             GlobalVariables.State.CurrentReplay = null;
             GlobalVariables.State.PlayingWithReplay = false;
-
-            // Show no player warning
-            _noPlayerWarning.SetActive(PlayerContainer.Players.Count <= 0);
 
             // Make sure sort is not by play count if there are only bots
             if (PlayerContainer.OnlyHasBotsActive() &&
@@ -352,8 +361,8 @@ namespace YARG.Menu.MusicLibrary
             // Fill in sort information
             UpdateSortInformationHeader();
 
-            PlayerContainer.PlayerAdded += OnPlayerAdded;
-            PlayerContainer.PlayerRemoved += OnPlayerRemoved;
+            PlayerContainer.PlayerAdded += OnPlayersChanged;
+            PlayerContainer.PlayerRemoved += OnPlayersChanged;
 
             _setlistHadSongs = ShowPlaylist.Count > 0;
             Setlist.Changed += OnSetlistChanged;
@@ -397,7 +406,7 @@ namespace YARG.Menu.MusicLibrary
         }
 
         // Public because PopupMenu may need to reset the navigation scheme
-        public virtual void SetNavigationScheme(bool reset = false)
+        public virtual void SetNavigationScheme()
         {
             // Show mode sets its own navigation, don't overwrite
             if (MenuState == MenuState.Show)
@@ -405,14 +414,8 @@ namespace YARG.Menu.MusicLibrary
                 return;
             }
 
-            if (reset)
-            {
-                Navigator.Instance.PopScheme();
-            }
-
             bool isSelectingPlaylist = MenuState == MenuState.PlaylistSelect;
-            bool setListNotEmpty = ShowPlaylist.Count > 0;
-            _sidebar.UpdatePlayButtonLabel(setListNotEmpty);
+            _sidebar.UpdatePlayButtonLabel(ShowPlaylist.Count > 0);
             string jumpKey = SettingsManager.Settings.NavigationJumpDistance.Value == NavigationJumpDistance.Pages
                 ? "Menu.MusicLibrary.SkipPage"
                 : "Menu.MusicLibrary.SkipSection";
@@ -504,16 +507,7 @@ namespace YARG.Menu.MusicLibrary
                         () => CurrentSelection?.PrimaryButtonClick(),
                         hide: true
                     ) :
-                    new NavigationScheme.Entry(
-                        MenuAction.Green,
-                        setListNotEmpty ?
-                            "Menu.MusicLibrary.AddHoldStartSet" :
-                            "Menu.MusicLibrary.PlayHoldAddToSet",
-                        OnGreenTap,
-                        holdSeconds: GREEN_HOLD_SECONDS,
-                        onHoldHandler: OnGreenHold,
-                        hide: true
-                    ),
+                    CreateGreenEntry(),
                 new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", Back, hide: true),
                 yellowEntry,
                 blueEntry,
@@ -530,7 +524,23 @@ namespace YARG.Menu.MusicLibrary
                 scheme.VerticalDirectionsModifier = MenuAction.Orange;
             }
 
+            ReplaceNavigationScheme(scheme);
+        }
+
+        private void ReplaceNavigationScheme(NavigationScheme scheme)
+        {
+            Navigator.Instance.RemoveScheme(_navigationScheme);
+            _navigationScheme = scheme;
             _ = Navigator.Instance.PushScheme(scheme);
+        }
+
+        private NavigationScheme.Entry CreateGreenEntry()
+        {
+            string key = ShowPlaylist.Count > 0
+                ? "Menu.MusicLibrary.AddHoldStartSet"
+                : "Menu.MusicLibrary.PlayHoldAddToSet";
+            return new NavigationScheme.Entry(MenuAction.Green, key, OnGreenTap,
+                holdSeconds: GREEN_HOLD_SECONDS, onHoldHandler: OnGreenHold, hide: true);
         }
 
         protected override void OnSelectedIndexChanged()
@@ -1064,7 +1074,7 @@ namespace YARG.Menu.MusicLibrary
             if (!_needsNavigationSchemeRefresh) return;
 
             _needsNavigationSchemeRefresh = false;
-            SetNavigationScheme(true);
+            SetNavigationScheme();
         }
 
         private void ClearPreview()
@@ -1106,7 +1116,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 _needsNavigationSchemeRefresh = false;
                 _nextSchemeRefreshAt = Time.unscaledTime + SETLIST_REDRAW_INTERVAL;
-                SetNavigationScheme(true);
+                SetNavigationScheme();
             }
 
             FollowSetlistEdits();
@@ -1188,8 +1198,8 @@ namespace YARG.Menu.MusicLibrary
             // Unsubscribe before the early-out below, or the static player events keep calling into a
             // destroyed menu when the Navigator is already gone at shutdown.
             _searchField.OnSearchQueryUpdated -= UpdateSearch;
-            PlayerContainer.PlayerAdded -= OnPlayerAdded;
-            PlayerContainer.PlayerRemoved -= OnPlayerRemoved;
+            PlayerContainer.PlayerAdded -= OnPlayersChanged;
+            PlayerContainer.PlayerRemoved -= OnPlayersChanged;
 
             if (Navigator.Instance == null) return;
 
@@ -1207,7 +1217,8 @@ namespace YARG.Menu.MusicLibrary
                 _hasSavedSelectionSnapshot = false;
             }
 
-            Navigator.Instance.PopScheme();
+            Navigator.Instance.RemoveScheme(_navigationScheme);
+            _navigationScheme = null;
 
             StopPreview();
         }
@@ -1719,15 +1730,8 @@ namespace YARG.Menu.MusicLibrary
             }
         }
 
-        private void OnPlayerAdded(YargPlayer player)
+        private void OnPlayersChanged(YargPlayer player)
         {
-            _noPlayerWarning.SetActive(PlayerContainer.Players.Count <= 0);
-            _needsReload = true;
-        }
-
-        private void OnPlayerRemoved(YargPlayer player)
-        {
-            _noPlayerWarning.SetActive(PlayerContainer.Players.Count <= 0);
             _needsReload = true;
         }
 

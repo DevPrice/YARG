@@ -346,5 +346,18 @@ namespace YARG.Menu.Navigation
             ClearSelection();
             CurrentChanged?.Invoke();
         }
+
+        public void RemoveNavGroupFromStack()
+        {
+            bool wasCurrent = CurrentNavigationGroup == this;
+            _navGroupsStack.Remove(this);
+            if (!wasCurrent)
+            {
+                return;
+            }
+
+            ClearSelection();
+            CurrentChanged?.Invoke();
+        }
     }
 }
