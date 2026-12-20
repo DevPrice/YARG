@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 using YARG.Core.Audio;
 using YARG.Core.Logging;
+using YARG.Helpers;
 using YARG.Menu.Filters;
 using YARG.Settings.Metadata;
 using YARG.Settings.Types;
