@@ -330,7 +330,8 @@
             "ConfirmDelete": {
                 "Title": "Delete \"{0}\"?",
                 "Message": "Are you sure you want to delete <b>{0}</b>?\n\n{1}",
-                "Confirm": "Type <b>{0}</b> here to confirm"
+                "Confirm": "Type <b>{0}</b> here to confirm",
+                "HoldToDelete": "(Hold) Delete"
             },
             "Experimental": {
                 "Title": "Experimental Features Notice",
@@ -800,6 +801,14 @@
             "AddBot": "Add Bot",
             "AddProfile": "Add Profile",
             "Overview": "Overview",
+            "Connect": "Connect",
+            "Disconnect": "Disconnect",
+            "Settings": "Settings",
+            "MoveProfile": "Move",
+            "RemoveDevice": "Remove",
+            "ViewBindings": "View Bindings",
+            "CopyBindingSet": "Copy",
+            "ControllerType": "Controller Type",
             "BorderColors": {
                 "Blue": "Blue",
                 "Orange": "Orange",

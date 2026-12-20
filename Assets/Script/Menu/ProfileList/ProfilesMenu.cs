@@ -23,7 +23,7 @@ using static YARG.Menu.HighwayConfiguration.DrumsHighwayConfigurationMenu;
 
 namespace YARG.Menu.ProfileList
 {
-    public class ProfilesMenu : MonoBehaviour
+    public partial class ProfilesMenu : MonoBehaviour
     {
         private const string PROFILES_TAB = "profiles";
         private const string BINDINGS_TAB = "bindings";
@@ -90,10 +90,7 @@ namespace YARG.Menu.ProfileList
 
             _controls = LayoutHelper.GetAllControlsForControllerFamily(CurrentBindingSetFilter);
 
-            _ = Navigator.Instance.PushScheme(new NavigationScheme(new()
-            {
-                new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", () => MenuManager.Instance.PopMenu(), hide: true),
-            }, true));
+            EnableNavigation();
 
             PlayerContainer.PlayerAdded += OnPlayerAdded;
         }
@@ -107,7 +104,7 @@ namespace YARG.Menu.ProfileList
             // Persistent singletons may already be destroyed when Unity exits play mode.
             StatsManager.Instance?.UpdateActivePlayers();
 
-            Navigator.Instance?.PopScheme();
+            DisableNavigation();
 
             PlayerContainer.PlayerAdded -= OnPlayerAdded;
             _headerTabs.TabChanged -= OnTabChanged;
@@ -288,29 +285,29 @@ namespace YARG.Menu.ProfileList
 
         public void AddProfile()
         {
-            PlayerContainer.AddProfile(new YargProfile
-            {
-                Name = PlayerContainer.GetUniqueProfileName("New Profile"),
-                NoteSpeed = 5,
-                HighwayLength = 1,
-                GameMode = GameMode.FiveFretGuitar
-            });
-
+            CreateProfile(false);
             RefreshProfileList();
         }
 
         public void AddBotProfile()
         {
-            PlayerContainer.AddProfile(new YargProfile
+            CreateProfile(true);
+            RefreshProfileList();
+        }
+
+        private static YargProfile CreateProfile(bool isBot)
+        {
+            var profile = new YargProfile
             {
-                Name = PlayerContainer.GetUniqueProfileName("Bot"),
+                Name = PlayerContainer.GetUniqueProfileName(isBot ? "Bot" : "New Profile"),
                 NoteSpeed = 5,
                 HighwayLength = 1,
                 GameMode = GameMode.FiveFretGuitar,
-                IsBot = true
-            });
+                IsBot = isBot
+            };
 
-            RefreshProfileList();
+            PlayerContainer.AddProfile(profile);
+            return profile;
         }
 
         public void MoveProfileUp(YargProfile profile)
@@ -463,6 +460,7 @@ namespace YARG.Menu.ProfileList
             );
 
             menu.gameObject.SetActive(true);
+            OnHighwayConfigurationOpened(menu);
         }
         public void CloseDrumsHighwayConfigurationMenu()
         {
