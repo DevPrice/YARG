@@ -291,12 +291,7 @@ namespace YARG.Menu.ProfileList
                     DeviceIdentity.GetName(controller) :
                     Localize.KeyFormat("Menu.ProfileList.StealDevice", DeviceIdentity.GetName(controller), existingUser.Profile.Name);
 
-                // Only Windows awaits the XInput mode prompt. Non-Windows omits async to prevent CS1998 warning.
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
                 var listButton = dialog.AddListButton(text, async () =>
-#else
-                var listButton = dialog.AddListButton(text, () =>
-#endif
                 {
                     if (existingUser is not null)
                     {
@@ -304,8 +299,7 @@ namespace YARG.Menu.ProfileList
                     }
 
                     player.DeviceInfo.AddController(controller);
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
-                    if (controller is XInputController xinput)
+                    if (PlatformFeatures.SupportsXInputGamepadModePrompt && controller is XInputController xinput)
                     {
                         xinputDialogShowing = true;
                         var mode = await PromptGamepadMode(xinput);
@@ -318,7 +312,6 @@ namespace YARG.Menu.ProfileList
                         player.DeviceInfo.SetGameplayBindingsForController(controller, gameplay);
                         player.DeviceInfo.SetMenuBindingsForController(controller, menu);
                     }
-#endif
 
                     selectedController = true;
                 });
