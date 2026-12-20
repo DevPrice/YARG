@@ -366,7 +366,8 @@ namespace YARG.Input
 
         private static void OnDeviceChange(InputDevice device, InputDeviceChange change)
         {
-            if (SuppressDeviceToasts)
+            // GamepadCursor adds and removes the VirtualMouse device every time it is shown or hidden
+            if (SuppressDeviceToasts || device.layout == "VirtualMouse")
             {
                 return;
             }
